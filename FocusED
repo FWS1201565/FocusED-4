@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FocusED — Upgraded</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@0.1.25/dist/style.css" />
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js">// ==== Password Toggle ====
+document.addEventListener('click',e=>{
+ if(e.target.dataset.toggle){
+   const id=e.target.dataset.toggle;
+   const inp=document.getElementById(id);
+   if(inp.type==='password'){inp.type='text'; e.target.innerText='Ẩn'} else {inp.type='password'; e.target.innerText='Hiện'}
+ }
+});
+</script>
+<meta name="theme-color" content="#0ea5e9">
+<style>
+:root{
+  --bg-1:linear-gradient(135deg,#60a5fa,#3b82f6);
+  --bg-2:linear-gradient(135deg,#7dd3fc,#06b6d4);
+  --glass-bg: rgba(255,255,255,0.12);
+  --glass-border: rgba(255,255,255,0.18);
+  --card-radius:20px;
+  --accent: #22c55e;
+  --danger: #ef4444;
+  --glass-blur: 10px;
+}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+html,body{height:100%;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--bg-1);color:#fff;transition:background .4s,color .3s}
+/* THEMES (will be toggled with data-theme attribute on body) */
+body[data-theme="ocean"]{background:linear-gradient(135deg,#2dd4bf,#0ea5e9)}
+body[data-theme="sunset"]{background:linear-gradient(135deg,#f97316,#f43f5e)}
+body[data-theme="cyberpunk"]{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+body[data-theme="forest"]{background:linear-gradient(135deg,#16a34a,#65a30d)}
+body[data-theme="sakura"]{background:linear-gradient(135deg,#fb7185,#fbcfe8)}
+/* Glass + neumorphism cards */
+.container{max-width:1200px;margin:28px auto;display:flex;gap:20px;padding:20px;flex-wrap:wrap}
+.card{background:var(--glass-bg);border:1px solid var(--glass-border);backdrop-filter:blur(var(--glass-blur));border-radius:var(--card-radius);padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.25);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.35)}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 28px;margin:10px auto 0;max-width:1200px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-weight:800}
+.title{font-size:22px;font-weight:800}
+.controls{display:flex;gap:10px;align-items:center}
+.theme-select, .small-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:8px 12px;border-radius:10px;color:inherit}
+.small-btn{cursor:pointer}
+.avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:20px;margin-top:20px}
+.left{display:flex;flex-direction:column;gap:18px}
+.right{display:flex;flex-direction:column;gap:18px}
+/* Progress circle */
+.circle-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column}
+svg.progress{width:180px;height:180px}
+.progress-center{position:relative;display:flex;flex-direction:column;align-items:center}
+.progress-time{font-size:24px;font-weight:800}
+.progress-sub{opacity:.9;font-size:13px}
+/* Controls */
+.input, select{width:100%;padding:10px;border-radius:10px;border:none;margin-top:8px}
+.btn{padding:12px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#06b6d4,#0ea5e9);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.12)}
+/* Badges & Achievements */
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);display:inline-flex;align-items:center;gap:8px}
+.badge.rare{box-shadow:0 6px 18px rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.25)}
+.badge.legend{box-shadow:0 8px 28px rgba(245,158,11,0.25);border:1px solid rgba(245,158,11,0.25)}
+/* Quests */
+.quests{display:flex;flex-direction:column;gap:10px}
+.quest{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:12px;background:rgba(255,255,255,0.03)}
+.quest.done{opacity:.5;text-decoration:line-through}
+/* Leaderboard */
+.leaderboard{display:flex;flex-direction:column;gap:8px}
+.leaderboard li{list-style:none;padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);display:flex;justify-content:space-between}
+/* Popups */
+#big-popup{position:fixed;left:50%;top:15%;transform:translate(-50%, -50%) scale(.9);z-index:9999;padding:30px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.95),#fff);color:#0b1220;display:none;box-shadow:0 20px 60px rgba(2,6,23,0.5)}
+#big-popup h2{margin:0 0 8px}
+#big-popup p{margin:0 0 12px}
+/* Lock overlay */
+.lock-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:9998}
+.lock-card{background:#111827;color:#fff;padding:24px;border-radius:12px;text-align:center}
+/* Responsive */
+@media(max-width:900px){.grid{grid-template-columns:1fr;}.header{padding:12px}.logo{width:48px;height:48px}}
+</style>
+</head>
+<body data-theme="ocean"><div id="mainContent">
+<div class="header">
+  <div class="brand">
+    <div class="logo">FE</div>
+    <div>
+      <div class="title">FocusED</div>
+      <div style="opacity:.85;font-size:13px">Tập trung • Gamify • Level up</div>
+    </div>
+  </div>
+  <div class="controls">
+    <select id="theme" class="theme-select" title="Chọn theme">
+      <option value="ocean">Ocean</option>
+      <option value="sunset">Sunset</option>
+      <option value="cyberpunk">Cyberpunk</option>
+      <option value="forest">Forest</option>
+      <option value="sakura">Sakura</option>
+    </select>
+    <button class="small-btn" id="toggle-theme">AutoTheme</button>
+    <div class="avatar" id="avatarBtn" title="Tải avatar"> <img id="avatarImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='100%' height='100%' fill='%232b6cb0'/><text x='50%' y='50%' fill='white' font-size='80' font-family='Inter' text-anchor='middle' dominant-baseline='middle'>U</text></svg>"/></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid">
+    <div class="left">
+      <!-- Profile & Stats -->
+      <div class="card" id="profileCard">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:64px;height:64px;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,0.08)"><img id="profilePic" src="" style="width:100%;height:100%;object-fit:cover"/></div>
+          <div>
+            <div id="displayName" style="font-weight:800;font-size:18px">Người Dùng</div>
+            <div style="opacity:.85;font-size:13px">Level <span id="levelBadge">1</span> • <span id="fpCount">0</span> FP</div>
+            <div style="margin-top:8px" class="badges" id="badgesRow">
+              <div class="badge">Bronze</div>
+              <div class="badge rare">Silver</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-size:13px;opacity:.85">Thanh tiến trình tập trung</div>
+          <div style="height:12px;background:rgba(255,255,255,0.06);border-radius:10px;margin-top:8px;overflow:hidden"><div id="miniProgress" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#06b6d4)"></div></div>
+        </div>
+      </div>
+
+      <!-- Quests -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:800">Quest Hôm Nay</div><div style="opacity:.85;font-size:13px">Hoàn thành để nhận FP</div></div>
+        <div class="quests" id="questsList"></div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <input id="newQuestText" class="input" placeholder="Thêm quest mới (ví dụ: Học Toán 25 phút)">
+          <button class="btn ghost" id="addQuest">Thêm</button>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px">Thành tựu</div>
+        <div id="achievementsRow" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+
+    </div>
+
+    <div class="right">
+      <!-- Focus controls & circle -->
+      <div class="card" style="display:flex;gap:16px;align-items:center">
+        <div class="circle-wrap">
+          <svg class="progress" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="g1" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#22c55e"/></linearGradient>
+            </defs>
+            <circle r="44" cx="50" cy="50" stroke="rgba(255,255,255,0.08)" stroke-width="8" fill="none"></circle>
+            <circle id="progressCircle" r="44" cx="50" cy="50" stroke="url(#g1)" stroke-width="8" stroke-dasharray="276.46" stroke-dashoffset="276.46" stroke-linecap="round" transform="rotate(-90 50 50)" fill="none"></circle>
+          </svg>
+          <div class="progress-center">
+            <div class="progress-time" id="timeLabel">25:00</div>
+            <div class="progress-sub" id="progressSub">Ready</div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <label style="font-weight:700">Môn học</label>
+          <select id="subjectSel" class="input"><option>Toán Cao Cấp</option><option>Luật Kinh Doanh</option><option>Tiếng Anh Tổng Quát</option></select>
+          <label style="font-weight:700;margin-top:8px">Thời lượng (phút)</label>
+          <select id="durationSel" class="input"><option value="25">25</option><option value="50">50</option><option value="15">15</option></select>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" id="startBtn">Bắt đầu</button>
+            <button class="btn ghost" id="stopBtn">Dừng</button>
+            <button class="btn ghost" id="skipBtn">Bỏ qua</button>
+          </div>
+          <div style="margin-top:12px;font-size:13px;opacity:.85">Pomodoro cycles: <span id="cycleInfo">0/4</span></div>
+        </div>
+      </div>
+
+      <!-- Store & Leaderboard -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:800">Cửa hàng</div><div style="opacity:.85;font-size:13px">Đổi FP lấy vật phẩm</div></div>
+        <div id="storeItems" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px">Leaderboard</div>
+        <ul class="leaderboard" id="leaderboardList"></ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div><!-- mainContent ends -->
+<!-- Big popup for level up -->
+<div id="big-popup">
+  <h2 id="bigTitle">Level Up!</h2>
+  <p id="bigDesc">Bạn vừa tăng level</p>
+  <button class="btn" id="bigClose">Tuyệt vời!</button>
+</div>
+
+<!-- Lock overlay -->
+<div class="lock-overlay" id="lockOverlay"><div class="lock-card"><h3>Đang ở chế độ tập trung</h3><p>Trang bị khóa cho đến khi phiên kết thúc.</p><div style="margin-top:12px"><button class="btn" id="unlockBtn">Tắt khóa</button></div></div></div>
+
+<!-- Hidden audio sources -->
+<audio id="audio-level" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" preload="auto"></audio>
+<audio id="audio-fail" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+<audio id="audio-complete" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" preload="auto"></audio>
+<audio id="audio-lofi" src="https://cdn.simplecast.com/audio/lofi-placeholder.mp3" preload="none"></audio>
+
+<script>
+// ----------------- App State -----------------
+const storageKey = 'fe_users_v2';
+let currentUser = {name:'Người Dùng',email:'guest',fp:0,chain:0,subjectSeconds:{}};
+let users = JSON.parse(localStorage.getItem(storageKey)||'{}');
+let isFocusing=false, focusTimer=null, totalSec=0, targetSec=25*60, cycleCount=0, cyclesGoal=4;
+let subjectSeconds = currentUser.subjectSeconds || {};
+let lastLevel=0;
+
+// audio elements
+const audioLevel = document.getElementById('audio-level');
+const audioFail = document.getElementById('audio-fail');
+const audioComplete = document.getElementById('audio-complete');
+const audioLofi = document.getElementById('audio-lofi');
+
+// initialize UI
+function init(){
+  // theme auto
+  const themeSel = document.getElementById('theme');
+  themeSel.value = document.body.getAttribute('data-theme') || 'ocean';
+  themeSel.addEventListener('change',e=>{document.body.setAttribute('data-theme',e.target.value);});
+  document.getElementById('toggle-theme').addEventListener('click',toggleAutoTheme);
+  // avatar
+  document.getElementById('avatarBtn').addEventListener('click',()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=(ev)=>{const file=ev.target.files[0];const r=new FileReader();r.onload=()=>{document.getElementById('avatarImg').src=r.result;document.getElementById('profilePic').src=r.result;saveState();};if(file)r.readAsDataURL(file);};f.click();});
+  // quests
+  document.getElementById('addQuest').addEventListener('click',addQuest);
+  // focus controls
+  document.getElementById('startBtn').addEventListener('click',startFocus);
+  document.getElementById('stopBtn').addEventListener('click',()=>endSession(false));
+  document.getElementById('skipBtn').addEventListener('click',skipSession);
+  // big popup
+  document.getElementById('bigClose').addEventListener('click',closeBigPopup);
+  document.getElementById('unlockBtn').addEventListener('click',()=>{document.getElementById('lockOverlay').style.display='none'});
+  // load local
+  loadState();
+  renderQuests();
+  renderStore();
+  renderLeaderboard();
+  renderAchievements();
+  updateMiniProgress();
+  // visibility
+  document.addEventListener('visibilitychange',()=>{if(document.hidden && isFocusing){handleBlur()}});
+  window.addEventListener('blur',()=>{if(isFocusing){handleBlur()}});
+  // auto-sync
+  setInterval(()=>{if(currentUser && currentUser.email){saveState();renderLeaderboard()}},3000);
+  // prefer color scheme
+  applySystemTheme();
+}
+
+function applySystemTheme(){const prefers = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; if(prefers){document.body.setAttribute('data-theme','cyberpunk')} }
+function toggleAutoTheme(){const prefers = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; if(prefers){document.body.setAttribute('data-theme','cyberpunk'); showToast('Theme set to system dark'); } else { document.body.setAttribute('data-theme','ocean'); showToast('Theme set to ocean'); }}
+
+// ----------------- Quests -----------------
+let quests = JSON.parse(localStorage.getItem('fe_quests')||'[]');
+function addQuest(){const t=document.getElementById('newQuestText').value.trim(); if(!t)return; const q={id:Date.now(),text:t,done:false}; quests.push(q); localStorage.setItem('fe_quests',JSON.stringify(quests)); document.getElementById('newQuestText').value=''; renderQuests(); showToast('Đã thêm quest');}
+function renderQuests(){const el=document.getElementById('questsList'); el.innerHTML=''; if(quests.length===0) el.innerHTML='<div style="opacity:.8">Chưa có quest</div>'; quests.forEach(q=>{const d=document.createElement('div'); d.className='quest'+(q.done?' done':''); d.innerHTML=`<div>${q.text}</div><div><button class='small-btn' data-id='${q.id}'>✓</button></div>`; el.appendChild(d); d.querySelector('button').addEventListener('click',()=>{q.done=!q.done; if(q.done){grantFP(5);showToast('Hoàn thành quest +5 FP');} localStorage.setItem('fe_quests',JSON.stringify(quests)); renderQuests();});});}
+
+// ----------------- Achievements/Badges -----------------
+let achievements = JSON.parse(localStorage.getItem('fe_achievements')||'[]');
+function grantAchievement(key,name,desc){if(achievements.find(a=>a.key===key))return; achievements.push({key,name,desc,date:Date.now()}); localStorage.setItem('fe_achievements',JSON.stringify(achievements)); renderAchievements(); showBigPopup(name,desc); playAudio(audioLevel);}
+function renderAchievements(){const el=document.getElementById('achievementsRow'); el.innerHTML=''; achievements.forEach(a=>{const b=document.createElement('div'); b.className='badge legend'; b.innerText=a.name; el.appendChild(b);});}
+
+// ----------------- Store -----------------
+const storeItems = [{id:1,title:'Voucher sách - 50 FP',cost:50},{id:2,title:'Theme độc quyền - 20 FP',cost:20},{id:3,title:'Playlist Premium - 100 FP',cost:100},{id:4,title:'Quyên góp - 10 FP',cost:10}];
+function renderStore(){const el=document.getElementById('storeItems'); el.innerHTML=''; storeItems.forEach(it=>{const d=document.createElement('div'); d.className='badge'; d.style.minWidth='140px'; d.style.display='flex'; d.style.flexDirection='column'; d.style.gap='6px'; d.innerHTML=`<div style='font-weight:700'>${it.title}</div><div style='opacity:.8'>${it.cost} FP</div><button class='small-btn' data-id='${it.id}'>Đổi</button>`; el.appendChild(d); d.querySelector('button').addEventListener('click',()=>{if(currentUser.fp<it.cost){showToast('Không đủ FP','warn'); playAudio(audioFail); return;} currentUser.fp-=it.cost; saveState(); renderUser(); renderLeaderboard(); showToast('Đổi thành công'); if(it.id===2) grantAchievement('theme_unlock','Theme unlocked','Bạn đã mở khóa theme mới');});});}
+
+// ----------------- Leaderboard -----------------
+function renderLeaderboard(){const el=document.getElementById('leaderboardList'); el.innerHTML=''; users = JSON.parse(localStorage.getItem(storageKey)||'{}'); const arr = Object.values(users).sort((a,b)=>b.fp-a.fp).slice(0,10); if(arr.length===0){el.innerHTML='<li style="opacity:.8">Chưa có dữ liệu</li>'; return;} arr.forEach(u=>{const li=document.createElement('li'); li.innerHTML=`<span>${u.name||u.email}</span><strong>${u.fp||0} FP</strong>`; el.appendChild(li);});}
+
+// ----------------- Focus logic -----------------
+function startFocus(){
+  if(isFocusing){showToast('Phiên đang chạy');return}
+  // ensure user interaction for audio play
+  try{audioLofi.play().catch(()=>{});}catch(e){}
+  const mins = parseInt(document.getElementById('durationSel').value || 25);
+  targetSec = mins*60;
+  totalSec = 0; isFocusing=true;
+  subject = document.getElementById('subjectSel').value;
+  showToast('Bắt đầu tập trung: '+subject,'info');
+  document.getElementById('lockOverlay').style.display='flex';
+  updateProgressUI();
+  focusTimer = setInterval(()=>{
+    totalSec++;
+    subjectSeconds[subject] = (subjectSeconds[subject]||0)+1;
+    updateProgressUI();
+    // vibrate small pulse each minute
+    if(totalSec%60===0 && navigator.vibrate) navigator.vibrate(40);
+    if(document.hidden){handleBlur();}
+    if(totalSec>=targetSec){endSession(true);} },1000);
+}
+
+function updateProgressUI(){
+  const rem = Math.max(0,targetSec-totalSec);
+  const mm = String(Math.floor(rem/60)).padStart(2,'0');
+  const ss = String(rem%60).padStart(2,'0');
+  document.getElementById('timeLabel').innerText = mm+':'+ss;
+  const pct = Math.min(1,totalSec/targetSec);
+  const circ = document.getElementById('progressCircle');
+  const dash = 2*Math.PI*44;
+  circ.style.strokeDashoffset = String(dash*(1-pct));
+  document.getElementById('progressSub').innerText = Math.floor(pct*100)+'%';
+}
+
+function endSession(success){
+  if(!isFocusing) return;
+  clearInterval(focusTimer); isFocusing=false;
+  document.getElementById('lockOverlay').style.display='none';
+  if(success){
+    const gained = Math.floor(targetSec/60);
+    currentUser.fp += gained;
+    currentUser.chain = (currentUser.chain||0) + gained;
+    cycleCount++;
+    showToast('Hoàn thành +'+gained+' FP','success');
+    playAudio(audioComplete);
+    // level/achievement checks
+    checkLevelUp();
+    if(cycleCount>=cyclesGoal){grantAchievement('pomodoro_master','Pomodoro Master','Hoàn thành 4 cycles'); cycleCount=0;}
+  } else {
+    // cancelled -> break chain
+    currentUser.chain = Math.max(0,Math.floor((currentUser.chain||0)/2));
+    showToast('Phiên bị hủy','warn');
+    playAudio(audioFail);
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  }
+  saveState(); renderUser(); renderLeaderboard(); updateMiniProgress(); updateLevelUI();
+}
+
+function skipSession(){ if(isFocusing){endSession(false);} else { showToast('Không có phiên đang chạy'); }}
+
+function handleBlur(){ // treat as lost
+  endSession(false);
+}
+
+function playAudio(a){try{a.currentTime=0; a.play().catch(()=>{});}catch(e){}
+}
+
+// ----------------- Level logic -----------------
+function getLevel(){ // example: level increases every 5 hours (18000s) or based on fp
+  const totalSecs = Object.values(subjectSeconds||{}).reduce((s,v)=>s+v,0);
+  return Math.floor(totalSecs/1800)+1; // every 30min -> level++ for demo
+}
+function checkLevelUp(){ const lvl=getLevel(); if(lvl>lastLevel){ lastLevel=lvl; showBigPopup('LEVEL '+lvl,'Bạn đã lên level '+lvl+' — mở badge mới!'); grantAchievement('level_'+lvl,'Level '+lvl,'Đạt level '+lvl); playAudio(audioLevel);} updateLevelUI(); }
+function updateLevelUI(){ document.getElementById('levelBadge').innerText = getLevel(); }
+
+// ----------------- Mini user render/save -----------------
+function renderUser(){ document.getElementById('displayName').innerText = currentUser.name||currentUser.email; document.getElementById('fpCount').innerText = currentUser.fp||0; document.getElementById('profilePic').src = document.getElementById('profilePic').src || document.getElementById('avatarImg').src; }
+function updateMiniProgress(){ const progress = Math.min(100, ((currentUser.chain||0)%100)); document.getElementById('miniProgress').style.width = progress+'%'; }
+
+function saveState(){ // persist current user & derived state
+  users[currentUser.email||'guest']=currentUser; localStorage.setItem(storageKey,JSON.stringify(users)); localStorage.setItem('fe_state',JSON.stringify({subjectSeconds,quests,achievements})); }
+function loadState(){ const st = JSON.parse(localStorage.getItem('fe_state')||'{}'); subjectSeconds = st.subjectSeconds||{}; quests = JSON.parse(localStorage.getItem('fe_quests')||'[]'); achievements = JSON.parse(localStorage.getItem('fe_achievements')||'[]'); const savedUsers = JSON.parse(localStorage.getItem(storageKey)||'{}'); users = savedUsers; // keep a guest user if none
+  if(!users[currentUser.email]) users[currentUser.email]=currentUser; renderUser(); }
+
+// ----------------- UI helpers -----------------
+function showToast(msg,type='info'){ const t = document.createElement('div'); t.innerText = msg; t.style.position='fixed'; t.style.right='20px'; t.style.bottom=20 + (Math.random()*60) + 'px'; t.style.background=(type==='warn'? 'rgba(239,68,68,0.95)' : type==='success'?'rgba(34,197,94,0.95)':'rgba(59,130,246,0.95)'); t.style.color='#fff'; t.style.padding='10px 14px'; t.style.borderRadius='10px'; t.style.zIndex=9999; document.body.appendChild(t); gsap.from(t,{y:20,opacity:0,duration:.35}); setTimeout(()=>gsap.to(t,{opacity:0,y: -10,duration:.4, onComplete:()=>t.remove()}),2500); }
+
+function showBigPopup(title,desc){ const p=document.getElementById('big-popup'); document.getElementById('bigTitle').innerText=title; document.getElementById('bigDesc').innerText=desc; p.style.display='block'; gsap.fromTo(p,{scale:.6,opacity:0,y:-50},{scale:1,opacity:1,y:0,duration:.6,ease:'bounce.out'}); }
+function closeBigPopup(){ const p=document.getElementById('big-popup'); gsap.to(p,{scale:.7,opacity:0,duration:.3, onComplete:()=>p.style.display='none'}); }
+
+// ----------------- Sample data for first run -----------------
+(function seed(){ if(!localStorage.getItem('fe_seeded')){ quests=[{id:1,text:'Học Toán 25 phút',done:false},{id:2,text:'Đọc 20 trang sách',done:false}]; localStorage.setItem('fe_quests',JSON.stringify(quests)); achievements=[]; localStorage.setItem('fe_achievements',JSON.stringify(achievements)); localStorage.setItem('fe_seeded',1); } })();
+
+// ----------------- Init app -----------------
+init();
+</script>
+<!-- Auth Modal (Login & Register) -->
+<div id="authModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:99999">
+  <div id="authBox" style="background:rgba(255,255,255,0.97);color:#0b1220;padding:28px;border-radius:16px;width:340px;transition:.3s">
+    <h3 id="authTitle" style="margin:0 0 14px;text-align:center;font-weight:800">Đăng nhập</h3>
+
+    <div id="authLogin">
+      <label>Email</label>
+      <input id="loginEmail" type="email" class="input" placeholder="Nhập email">
+      <label style="margin-top:10px">Mật khẩu</label>
+      <input id="loginPass" type="password" class="input" placeholder="Nhập mật khẩu">
+      <button id="loginBtn" class="btn" style="margin-top:14px">Đăng nhập</button>
+      <p style="margin-top:12px;text-align:center;font-size:14px">Chưa có tài khoản? <span id="switchToRegister" style="color:#0ea5e9;cursor:pointer;font-weight:600">Đăng ký</span></p>
+    </div>
+
+    <div id="authRegister" style="display:none">
+      <label>Email</label>
+      <input id="regEmail" type="email" class="input" placeholder="Nhập email">
+      <label style="margin-top:10px">Mật khẩu</label>
+      <input id="regPass1" type="password" class="input" placeholder="Nhập mật khẩu">
+      <label style="margin-top:10px">Nhập lại mật khẩu</label>
+      <input id="regPass2" type="password" class="input" placeholder="Nhập lại mật khẩu">
+      <label style="margin-top:10px">Tên hiển thị</label>
+      <input id="regName" type="text" class="input" placeholder="Tên của bạn trên web">
+      <button id="registerBtn" class="btn" style="margin-top:14px">Đăng ký</button>
+      <p style="margin-top:12px;text-align:center;font-size:14px">Đã có tài khoản? <span id="switchToLogin" style="color:#0ea5e9;cursor:pointer;font-weight:600">Đăng nhập</span></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ---------------- AUTH SYSTEM ----------------
+const authModal = document.getElementById('authModal');
+const loginBox = document.getElementById('authLogin');
+const registerBox = document.getElementById('authRegister');
+const authTitle = document.getElementById('authTitle');
+
+function openLogin(){
+  loginBox.style.display='block';
+  registerBox.style.display='none';
+  authTitle.innerText='Đăng nhập';
+  authModal.style.display='flex';
+}
+
+function openRegister(){
+  loginBox.style.display='none';
+  registerBox.style.display='block';
+  authTitle.innerText='Đăng ký tài khoản';
+  authModal.style.display='flex';
+}
+
+// Switch UI
+document.getElementById('switchToRegister').onclick = openRegister;
+document.getElementById('switchToLogin').onclick = openLogin;
+
+// LOGIN
+const loginBtn = document.getElementById('loginBtn');
+loginBtn.onclick = function(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!email || !pass){ showToast('Hãy nhập đầy đủ thông tin','warn'); return; }
+  const users = JSON.parse(localStorage.getItem(storageKey)||'{}');
+  if(!users[email]){ showToast('Tài khoản không tồn tại','warn'); return; }
+  if(users[email].password !== pass){ showToast('Mật khẩu sai','warn'); return; }
+
+  currentUser = users[email];
+  authModal.style.display='none';
+  renderUser(); renderLeaderboard(); saveState();
+  showToast('Đăng nhập thành công','success');
+};
+
+// REGISTER
+const registerBtn = document.getElementById('registerBtn');
+registerBtn.onclick = function(){
+  const email = document.getElementById('regEmail').value.trim();
+  const p1 = document.getElementById('regPass1').value;
+  const p2 = document.getElementById('regPass2').value;
+  const name = document.getElementById('regName').value.trim();
+
+  if(!email || !p1 || !p2 || !name){ showToast('Hãy điền đầy đủ thông tin','warn'); return; }
+  if(p1 !== p2){ showToast('Mật khẩu nhập lại không khớp','warn'); return; }
+
+  let users = JSON.parse(localStorage.getItem(storageKey)||'{}');
+  if(users[email]){ showToast('Email đã tồn tại','warn'); return; }
+
+  users[email] = {
+    name,
+    email,
+    password: p1,
+    fp: 0,
+    chain: 0,
+    subjectSeconds: {}
+  };
+
+  currentUser = users[email];
+  localStorage.setItem(storageKey, JSON.stringify(users));
+
+  authModal.style.display='none';
+  renderUser(); renderLeaderboard(); saveState();
+  showToast('Đăng ký thành công!','success');
+};
+
+// Auto open login if no user
+if(!currentUser || currentUser.email === 'guest'){ openLogin(); }
+</script>
+</body>
+</body>
+</html>
